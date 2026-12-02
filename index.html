@@ -18,6 +18,27 @@
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbxaLRrYCV2Z5L75Duymb3JKjmXf6e9RRlYpsTp3gADI8wYYeXyRbAIJ0tUx4E6WIumG/exec?from=home" title="ボクシングスコアボード" allow="clipboard-write"></iframe>
+<iframe id="app" title="ボクシングスコアボード" allow="clipboard-write"></iframe>
+<script>
+(function () {
+  var APP = 'https://script.google.com/macros/s/AKfycbxaLRrYCV2Z5L75Duymb3JKjmXf6e9RRlYpsTp3gADI8wYYeXyRbAIJ0tUx4E6WIumG/exec';
+  var KEY = 'bsb_name';
+  var name = '';
+  try { name = localStorage.getItem(KEY) || ''; } catch (e) {}
+  // この端末で一度ログインした名前をアプリに渡して自動ログイン
+  document.getElementById('app').src = APP + '?from=home' + (name ? '&name=' + encodeURIComponent(name) : '');
+  // アプリからログイン／ログアウトの知らせを受け取って名前を保存
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (x) { return; }
+    if (!/\.googleusercontent\.com$/.test(host)) return;
+    var d = e.data || {};
+    try {
+      if (d.type === 'bsb-login' && typeof d.name === 'string' && d.name) localStorage.setItem(KEY, d.name.slice(0, 30));
+      if (d.type === 'bsb-logout') localStorage.removeItem(KEY);
+    } catch (x) {}
+  });
+})();
+</script>
 </body>
 </html>
